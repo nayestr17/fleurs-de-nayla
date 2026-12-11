@@ -97,6 +97,42 @@
 </head>
 <body>
 
+@if(session('success'))
+    <div role="status" style="
+        position: fixed;
+        top: 25px;
+        right: 25px;
+        z-index: 99999;
+        background: #f0f5ed;
+        color: #52654a;
+        border: 1px solid #b8c9af;
+        padding: 20px 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        max-width: 350px;
+    ">
+        <strong>✓ Pesanan Berhasil!</strong>
+
+        <p style="margin: 8px 0;">
+            {{ session('success') }}
+            Terima kasih telah berbelanja di Fleurs de Nayla.
+        </p>
+
+        <button type="button"
+            onclick="this.parentElement.remove()"
+            style="
+                background: #68795c;
+                color: white;
+                border: none;
+                padding: 6px 15px;
+                border-radius: 8px;
+                cursor: pointer;
+            ">
+            Tutup
+        </button>
+    </div>
+@endif
+
   <!-- ============================================================ NAV -->
   <header>
     <nav class="site-nav" aria-label="Primary">
@@ -118,7 +154,8 @@
             <span class="cart-count" aria-live="polite">0</span>
           </button>
           <a href="#shop" class="btn btn-rose btn-sm d-none d-lg-inline-flex">Lihat Koleksi</a>
-          @guest
+        {{-- Tampil hanya untuk tamu (belum login) --}}
+@guest
     <a href="{{ route('login') }}" class="btn btn-outline btn-sm">
         Masuk
     </a>
@@ -126,14 +163,28 @@
     <a href="{{ route('register') }}" class="btn btn-rose btn-sm">
         Daftar
     </a>
-@else
+@endguest
+
+{{-- Tampil hanya untuk yang sudah login --}}
+@auth
+    @if (Auth::user()->isAdmin())
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline btn-sm">
+            Admin
+        </a>
+    @else
+        <a href="{{ route('profile.edit') }}"
+    style="font-size: 14px; font-weight: 600; color: #a34861; white-space: nowrap;">
+    Halo, {{ Str::before(Auth::user()->name, ' ') }}
+</a>
+    @endif
+
     <form method="POST" action="{{ route('logout') }}" class="d-inline">
         @csrf
         <button type="submit" class="btn btn-outline btn-sm">
             Keluar
         </button>
     </form>
-@endguest
+@endauth
           <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-menu" aria-label="Toggle menu">
             <span></span><span></span><span></span>
           </button>

@@ -211,23 +211,28 @@
     };
 
     // Mengirim permintaan ke Laravel
-    var sendRequest = function (url, method, data = {}) {
-      return fetch(url, {
-        method: method,
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "X-CSRF-TOKEN": token
-        },
-        body: method === "GET" ? null : JSON.stringify(data)
-      }).then(response => {
-        if (!response.ok) {
-          throw new Error("Terjadi kesalahan pada keranjang.");
-        }
+   var sendRequest = function (url, method, data = {}) {
+  return fetch(url, {
+    method: method,
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "X-CSRF-TOKEN": token
+    },
+    body: method === "GET" ? null : JSON.stringify(data)
+  }).then(async response => {
 
-        return response.json();
-      });
-    };
+    const result = await response.json();
+
+    if (!response.ok || result.success === false) {
+      throw new Error(
+        result.message || "Terjadi kesalahan pada keranjang."
+      );
+    }
+
+    return result;
+  });
+};
 
     // Membuka keranjang
     var open = function () {
@@ -301,9 +306,11 @@
           sendRequest("/cart/remove/" + id, "DELETE")
             .then(() => loadCart());
         } else {
-          sendRequest("/cart/update/" + id, "PATCH", {
-            quantity: quantity
-          }).then(() => loadCart());
+sendRequest("/cart/update/" + id, "PATCH", {
+  quantity: quantity
+})
+.then(() => loadCart())
+.catch(error => alert(error.message));
         }
       }
     });

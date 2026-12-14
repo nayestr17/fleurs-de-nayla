@@ -11,16 +11,42 @@ use Illuminate\Support\Facades\DB;
 class CheckoutController extends Controller
 {
     // Menampilkan halaman checkout
-    public function index()
-    {
-        $cart = session()->get('cart', []);
+public function index()
+{
+    $cart = session()->get('cart', []);
 
-        if (empty($cart)) {
-            return redirect()->route('user.beranda');
+    if (empty($cart)) {
+        return redirect()->route('user.beranda');
+    }
+
+    // Memeriksa stok sebelum masuk checkout
+    foreach ($cart as $id => $item) {
+
+        $product = Product::find($id);
+
+        if (!$product || !$product->is_active) {
+            return redirect()
+                ->route('user.beranda')
+                ->with('error', 'Produk sudah tidak tersedia!');
         }
 
-        return view('user.checkout', compact('cart'));
+        if ($product->stock <= 0) {
+            return redirect()
+                ->route('user.beranda')
+                ->with('error', 'Maaf, stok '
+                    . $product->name . ' sudah habis!');
+        }
+
+        if ($item['quantity'] > $product->stock) {
+            return redirect()
+                ->route('user.beranda')
+                ->with('error', 'Stok '
+                    . $product->name . ' tidak mencukupi!');
+        }
     }
+
+    return view('user.checkout', compact('cart'));
+}
 
     // Menyimpan pesanan
     public function store(Request $request)

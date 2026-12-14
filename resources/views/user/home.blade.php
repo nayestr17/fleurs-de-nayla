@@ -97,6 +97,43 @@
 </head>
 <body>
 
+@if(session('error'))
+    <div role="alert" style="
+        position: fixed;
+        top: 25px;
+        right: 25px;
+        z-index: 99999;
+        background: #fde8e8;
+        color: #842029;
+        border: 1px solid #f5c2c7;
+        padding: 20px 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        max-width: 350px;
+    ">
+
+        <strong>Pemesanan Tidak Dapat Dilanjutkan!</strong>
+
+        <p style="margin: 8px 0;">
+            {{ session('error') }}
+        </p>
+
+        <button type="button"
+                onclick="this.parentElement.remove()"
+                style="
+                    background: #842029;
+                    color: white;
+                    border: none;
+                    padding: 6px 15px;
+                    border-radius: 8px;
+                    cursor: pointer;
+                ">
+            Tutup
+        </button>
+
+    </div>
+@endif
+
 @if(session('success'))
     <div role="status" style="
         position: fixed;
@@ -333,22 +370,48 @@
                         Rp {{ number_format($product->price, 0, ',', '.') }}
                     </span>
 
-                    <button type="button"
-                            class="add-btn"
-                            data-id="{{ $product->id }}"
-                            data-name="{{ $product->name }}"
-                            data-price="{{ $product->price }}"
-                            data-img="{{ $product->image ? asset('storage/' . $product->image) : asset('assetsUser/img/bouquet-stock.jpg') }}">
+                   @if($product->stock > 0)
 
-                        <span class="add-label">Tambah</span>
+    <button type="button"
+            class="add-btn"
+            data-id="{{ $product->id }}"
+            data-name="{{ $product->name }}"
+            data-price="{{ $product->price }}"
+            data-img="{{ $product->image ? asset('storage/' . $product->image) : asset('assetsUser/img/bouquet-stock.jpg') }}">
 
-                    </button>
+        <span class="add-label">Tambah</span>
 
+    </button>
+
+@else
+
+    <button type="button"
+            class="add-btn"
+            style="background: #cccccc;
+                   color: #666666;
+                   cursor: not-allowed;"
+            disabled>
+
+        <span class="add-label">Stok Habis</span>
+
+    </button>
+
+@endif
                 </div>
 
-                <small class="text-muted">
-                    Stok: {{ $product->stock }}
-                </small>
+@if($product->stock > 0)
+
+    <small style="color: green;">
+        Stok: {{ $product->stock }}
+    </small>
+
+@else
+
+    <small style="color: red;">
+        Maaf, stok produk habis!
+    </small>
+
+@endif
 
             </div>
 

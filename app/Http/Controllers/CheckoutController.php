@@ -39,7 +39,7 @@ class CheckoutController extends Controller
         }
 
         // Memproses pesanan menggunakan transaksi database
-        $hasil = DB::transaction(function () use ($cart, $validated) {
+        $hasil = DB::transaction(function () use ($cart, $validated, $request) {
 
             $total = 0;
             $products = [];
@@ -88,11 +88,12 @@ class CheckoutController extends Controller
 
             // Membuat pesanan
             $order = Order::create([
-                'customer_name' => $validated['customer_name'],
-                'phone' => $validated['phone'],
-                'address' => $validated['address'],
-                'total' => $total,
-                'status' => 'pending',
+            'user_id' => $request->user()?->id,
+            'customer_name' => $validated['customer_name'],
+            'phone' => $validated['phone'],
+            'address' => $validated['address'],
+            'total' => $total,
+            'status' => 'pending',
             ]);
 
             // Menyimpan detail pesanan dan mengurangi stok

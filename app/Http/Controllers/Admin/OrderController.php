@@ -9,14 +9,25 @@ use Illuminate\Http\Request;
 class OrderController extends Controller
 {
     // Menampilkan daftar pesanan
-    public function index()
-    {
-        $orders = Order::with('items.product')
-            ->latest()
-            ->get();
+    //search
+public function index(Request $request)
+{
+    $search = $request->input('search');
 
-        return view('admin.orders.index', compact('orders'));
-    }
+    $orders = Order::with('items.product')
+        ->when($search, function ($query) use ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('customer_name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%");
+            });
+        })
+        ->latest()
+        ->get();
+
+    return view('admin.orders.index', compact('orders'));
+}
+
 
 // Menampilkan detail pesanan
 public function show(Order $order)

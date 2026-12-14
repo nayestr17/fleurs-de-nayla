@@ -47,12 +47,36 @@
 
             <div class="table-responsive">
 
+            <form action="{{ route('admin.orders.index') }}"
+               method="GET"
+               class="d-flex gap-2 mb-3">
+
+            <input type="text"
+               name="search"
+               class="form-control"
+               placeholder="Cari nama, nomor HP, atau alamat..."
+               value="{{ request('search') }}">
+
+            <button type="submit"
+              class="btn text-white"
+              style="background-color: #8F6672;">
+              Cari
+            </button>
+
+            <a href="{{ route('admin.orders.index') }}"
+               class="btn btn-outline-secondary">
+             Reset
+            </a>
+
+            </form>
+
                 <table class="table table-bordered table-hover align-middle">
 
                     <thead class="table-light">
                         <tr>
                             <th>No</th>
                             <th>Nama Pembeli</th>
+                            <th>Jenis Pelanggan</th>        
                             <th>No. HP</th>
                             <th>Alamat</th>
                             <th>Total</th>
@@ -69,6 +93,18 @@
                                 <td>{{ $loop->iteration }}</td>
 
                                 <td>{{ $order->customer_name }}</td>
+
+                                <td>
+                                 @if ($order->user_id)
+                                <span class="badge bg-success">
+                                  Terdaftar
+                                </span>
+                                 @else
+                                <span class="badge bg-secondary">
+                                  Guest
+                                </span>
+                                 @endif
+                                </td>
 
                                 <td>{{ $order->phone }}</td>
 

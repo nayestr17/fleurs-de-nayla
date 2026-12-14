@@ -307,14 +307,14 @@
                         </li>
 
                         <li>
-                            <a class="dropdown-item" href="#">
+                            <a class="dropdown-item" href="{{ route('profile.edit') }}">
                                 <i class="bi bi-person"></i>
                                 Profil Saya
                             </a>
                         </li>
 
                         <li>
-                            <a class="dropdown-item" href="#">
+                            <a class="dropdown-item" href="{{ route('profile.edit') }}#pengaturan">
                                 <i class="bi bi-gear"></i>
                                 Pengaturan
                             </a>

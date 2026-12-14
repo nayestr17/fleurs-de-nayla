@@ -70,7 +70,7 @@
                                 name="customer_name"
                                 class="form-control @error('customer_name') is-invalid @enderror"
                                 placeholder="Masukkan nama lengkap"
-                                value="{{ old('customer_name') }}"
+                                value="{{ old('customer_name', Auth::user()?->name) }}"
                                 required>
 
                             @error('customer_name')
